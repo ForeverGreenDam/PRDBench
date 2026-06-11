@@ -77,11 +77,11 @@ def calculate_score(json_file):
     final_score = total_score / total_count / 2
     return final_score
 
-def batch_calculate_and_average(base_path, round_name):
+def batch_calculate_and_average(base_path, round_name, task_start=1, task_end=50):
     results = {}
     total_sum = 0
     valid_count = 0
-    for i in range(1, 51):
+    for i in range(task_start, task_end + 1):
         json_path = os.path.join(base_path, str(i), 'reports', f'round{round_name}.jsonl')
         score = calculate_score(json_path)
         if score is not None:
@@ -97,9 +97,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Batch calculate average score")
     parser.add_argument('--base_path', type=str, required=True, help='Base path')
     parser.add_argument('--round', type=str, default=1)
+    parser.add_argument('--task_start', type=int, default=1, help='起始任务ID（默认1）')
+    parser.add_argument('--task_end', type=int, default=50, help='结束任务ID（默认50）')
     args = parser.parse_args()
 
-    results, average_score, valid_count = batch_calculate_and_average(args.base_path, args.round)
+    results, average_score, valid_count = batch_calculate_and_average(
+        args.base_path, args.round, args.task_start, args.task_end
+    )
     output = {
         "scores": results,
         "valid_count": valid_count,

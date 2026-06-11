@@ -13,6 +13,8 @@ parser.add_argument("--model_name", type=str, default="claude_3_7_sonnet")
 parser.add_argument("--root_path", type=str, default='workspace/gemini_test')
 parser.add_argument("--round", type=int, default=1)
 parser.add_argument("--source_dir", type=str, default="data/")
+parser.add_argument("--task_start", type=int, default=1, help="起始任务ID（默认1）")
+parser.add_argument("--task_end", type=int, default=50, help="结束任务ID（默认50）")
 
 
 
@@ -269,7 +271,7 @@ DO NOT modify the project code. DO NOT MODIFY the evaluation criteria.
 
 def check_all_reports_generated(code_path, args):
     """Check if all projects have generated jsonl files"""
-    for i in range(1, 51):
+    for i in range(args.task_start, args.task_end + 1):
         dir_path = os.path.join(code_path, str(i))
         report_file = os.path.join(dir_path, "reports", f"round{args.round}.jsonl")
         if not os.path.exists(report_file):
@@ -278,14 +280,14 @@ def check_all_reports_generated(code_path, args):
 
 def main(args, code_path, source_dir, construct_session, make_query):
     # First round evaluation
-    for i in range(1,51):
+    for i in range(args.task_start, args.task_end + 1):
         run_evaluation(i, args, code_path, source_dir, construct_session, make_query, retry_round=0)
-    print("All 50 projects initial evaluation completed!")
+    print(f"All {args.task_end - args.task_start + 1} projects initial evaluation completed!")
 
     retry_count = 0
     while True:
         all_generated = True
-        for i in range(1, 51):
+        for i in range(args.task_start, args.task_end + 1):
             dir_path = os.path.join(code_path, str(i))
             report_file = os.path.join(dir_path, "reports", f"round{args.round}.jsonl")
             log_file = os.path.join(dir_path, "reports", f"round{args.round}.log")
